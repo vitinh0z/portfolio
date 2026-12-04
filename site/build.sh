@@ -5,7 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 
 SAIDA=_site
-rm -rf "$SAIDA"
+mkdir -p "$SAIDA"
+find "$SAIDA" -mindepth 1 -delete
 mkdir -p "$SAIDA/posts"
 cp style.css "$SAIDA/"
 cp -r js "$SAIDA/"
