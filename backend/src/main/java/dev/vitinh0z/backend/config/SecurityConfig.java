@@ -3,15 +3,20 @@ package dev.vitinh0z.backend.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 @Configuration
 public class SecurityConfig {
+
+    // Escritas públicas: sem sessão, então não há o que o CSRF proteger.
+    private static final String[] ESCRITAS_PUBLICAS = {
+            "/goals/*/followers", "/goals/*/nudges", "/followers/confirm", "/followers/unsubscribe"
+    };
 
     // Tudo começa fechado: cada fatia libera os próprios endpoints públicos aqui.
     @Bean
@@ -20,9 +25,11 @@ public class SecurityConfig {
                                     @Value("${app.admin.redirect-url}") String adminUrl) {
         http
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(ESCRITAS_PUBLICAS))
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/goals", "/goals/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, ESCRITAS_PUBLICAS).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())
                 .oauth2Login(login -> login
