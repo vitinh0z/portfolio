@@ -24,8 +24,8 @@ public class Nudge {
     @JoinColumn(name = "goal_id")
     private Goal goal;
 
-    // HMAC do IP: dá para saber se é o mesmo IP, não qual é.
-    @Column(nullable = false, length = 64)
+    // HMAC do IP, só para o limite diário. A LimpezaDePrivacidade apaga depois que o dia passa.
+    @Column(length = 64)
     private String ipHash;
 
     @Column(nullable = false)

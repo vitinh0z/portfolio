@@ -45,4 +45,13 @@ mkdir -p "$SAIDA/rascunhos-nao-publicados"
 printf '<!DOCTYPE html><meta charset="utf-8"><title>rascunhos</title><pre>Rascunho, não publicar.\n%s</pre>\n' \
   "$(flag 2)" > "$SAIDA/rascunhos-nao-publicados/index.html"
 
+# Contato da página de privacidade (variável CONTATO_PRIVACIDADE do repositório).
+# No CI, sem ele o build falha: a página não pode ir ao ar com o marcador.
+if [ -n "${CONTATO_PRIVACIDADE:-}" ]; then
+  sed -i "s|\[CONTATO_PRIVACIDADE\]|$CONTATO_PRIVACIDADE|" "$SAIDA/privacidade.html"
+elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  echo "erro: defina a variável CONTATO_PRIVACIDADE no repositório" >&2
+  exit 1
+fi
+
 echo "site gerado em $(pwd)/$SAIDA"
