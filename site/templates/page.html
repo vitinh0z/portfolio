@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$if(title)$$title$ · $endif$vitinh0z</title>
 <link rel="stylesheet" href="$root$style.css">
+$for(script)$
+<script type="module" src="$root$js/$script$"></script>
+$endfor$
 </head>
 <body>
 <header>
 <a class="logo" href="$root$index.html">&lt;vitinh0z&gt;</a>
-<nav><a href="$root$index.html">posts</a> <a href="$root$sobre.html">sobre</a></nav>
+<nav><a href="$root$index.html">posts</a> <a href="$root$metas.html">metas</a> <a href="$root$sobre.html">sobre</a></nav>
 </header>
 <main>
 $if(title)$

@@ -60,3 +60,21 @@ pre {
 .leitura input { accent-color: var(--texto); }
 body:has(.leitura input[value="simples"]:checked) .tecnico { display: none; }
 body:has(.leitura input[value="tecnico"]:checked) .simples { display: none; }
+
+/* Metas e painel */
+.barra { border: none; padding: 0; margin: 0.4rem 0; }
+.etapas, .checkins { list-style: none; padding-left: 0; }
+.aviso { border-left: 2px solid var(--texto); padding-left: 0.8rem; }
+input, textarea, select, button {
+  font: inherit;
+  color: inherit;
+  background: var(--fundo);
+  border: 1px solid var(--texto);
+  padding: 0.2rem 0.4rem;
+}
+button { cursor: pointer; }
+button:disabled { color: var(--apagado); border-color: var(--apagado); cursor: default; }
+textarea { width: 100%; min-height: 4rem; }
+.painel { border-top: 1px solid var(--texto); margin: 1.5rem 0; }
+.painel label { display: block; margin: 0.6rem 0; }
+blockquote { border-left: 2px solid var(--texto); margin-left: 0; padding-left: 0.8rem; }

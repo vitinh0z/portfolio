@@ -1,0 +1,76 @@
+import { api, barra, data, el, mensagem, STATUS } from "./api.js";
+
+const alvo = document.getElementById("meta");
+const slug = new URLSearchParams(location.search).get("m") ?? "";
+
+function etapas(lista) {
+  if (lista.length === 0) return null;
+  return el("ul", { class: "etapas" },
+    ...lista.map((e) => el("li", {}, `${e.doneAt ? "✓" : "☐"} ${e.text}`)));
+}
+
+function checkIns(lista) {
+  if (lista.length === 0) return el("p", { class: "meta" }, "Nenhum check-in ainda.");
+  return el("ul", { class: "checkins" },
+    ...lista.map((c) => el("li", {}, el("span", { class: "meta" }, data(c.createdAt)), " ", c.text)));
+}
+
+function formSeguir() {
+  const status = el("p", { class: "meta", "aria-live": "polite" });
+  const email = el("input", { type: "email", name: "email", required: "", placeholder: "seu@email.com", "aria-label": "Seu e-mail" });
+  const form = el("form", { class: "acao" }, email, " ", el("button", {}, "seguir"), status);
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    try {
+      await api(`/goals/${encodeURIComponent(slug)}/followers`, { method: "POST", body: { email: email.value } });
+      status.textContent = "Se o e-mail for válido, chega um link de confirmação.";
+      form.reset();
+    } catch (erro) {
+      status.textContent = erro.message;
+    }
+  });
+  return form;
+}
+
+function botaoCobrar() {
+  const status = el("span", { class: "meta", "aria-live": "polite" });
+  const botao = el("button", { type: "button" }, "cobrar");
+  botao.addEventListener("click", async () => {
+    try {
+      await api(`/goals/${encodeURIComponent(slug)}/nudges`, { method: "POST" });
+      status.textContent = " Cobrança registrada. Ela entra no resumo da semana.";
+      botao.disabled = true;
+    } catch (erro) {
+      status.textContent = " " + erro.message;
+    }
+  });
+  return el("p", { class: "acao" }, botao, status);
+}
+
+function pagina(m) {
+  const r = m.resumo;
+  document.title = `${r.title} · vitinh0z`;
+  const detalhes = [STATUS[r.status], r.dueDate && `prazo ${data(r.dueDate)}`,
+    `${r.followers} seguem`, `${r.nudges} cobraram`].filter(Boolean);
+  const aberta = r.status === "EM_ANDAMENTO";
+  return [
+    el("h1", {}, r.title),
+    el("p", { class: "meta" }, detalhes.join(" · ")),
+    m.description ? el("p", {}, m.description) : null,
+    r.stepsTotal ? el("pre", { class: "barra" }, barra(r.stepsDone, r.stepsTotal)) : null,
+    etapas(m.steps),
+    m.finalNote ? el("blockquote", {}, m.finalNote) : null,
+    aberta ? el("h2", {}, "Acompanhar") : null,
+    aberta ? el("p", {}, "Receba um e-mail a cada check-in. Dá para sair quando quiser.") : null,
+    aberta ? formSeguir() : null,
+    aberta ? botaoCobrar() : null,
+    el("h2", {}, "Check-ins"),
+    checkIns(m.checkIns),
+  ].filter(Boolean);
+}
+
+try {
+  alvo.replaceChildren(...pagina(await api(`/goals/${encodeURIComponent(slug)}`)));
+} catch (erro) {
+  mensagem(alvo, erro.message);
+}
