@@ -3,13 +3,16 @@
   --fundo: #fff;
   --texto: #000;
   --apagado: #555;
+  --linha: #000;
 }
 
+/* Escuro de app: nada de preto puro com branco puro, que cansa a vista. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #000;
-    --texto: #fff;
-    --apagado: #aaa;
+    --fundo: #121212;
+    --texto: #e4e4e4;
+    --apagado: #9e9e9e;
+    --linha: #3a3a3a;
   }
 }
 
@@ -51,12 +54,12 @@ header {
 pre {
   overflow-x: auto;
   padding: 0.8rem;
-  border: 1px solid var(--texto);
+  border: 1px solid var(--linha);
 }
 
 /* Duas leituras: os rádios escondem a versão que não foi escolhida.
    Navegador sem :has() mostra as duas, uma depois da outra. */
-.leitura { border: 1px solid var(--texto); display: inline-block; }
+.leitura { border: 1px solid var(--linha); display: inline-block; }
 .leitura input { accent-color: var(--texto); }
 body:has(.leitura input[value="simples"]:checked) .tecnico { display: none; }
 body:has(.leitura input[value="tecnico"]:checked) .simples { display: none; }
@@ -64,23 +67,23 @@ body:has(.leitura input[value="tecnico"]:checked) .simples { display: none; }
 /* Metas e painel */
 .barra { border: none; padding: 0; margin: 0.4rem 0; }
 .etapas, .checkins { list-style: none; padding-left: 0; }
-.aviso { border-left: 2px solid var(--texto); padding-left: 0.8rem; }
+.aviso { border-left: 2px solid var(--linha); padding-left: 0.8rem; }
 input, textarea, select, button {
   font: inherit;
   color: inherit;
   background: var(--fundo);
-  border: 1px solid var(--texto);
+  border: 1px solid var(--linha);
   padding: 0.2rem 0.4rem;
 }
 button { cursor: pointer; }
 button:disabled { color: var(--apagado); border-color: var(--apagado); cursor: default; }
 textarea { width: 100%; min-height: 4rem; }
-.painel { border-top: 1px solid var(--texto); margin: 1.5rem 0; }
+.painel { border-top: 1px solid var(--linha); margin: 1.5rem 0; }
 .painel label { display: block; margin: 0.6rem 0; }
-blockquote { border-left: 2px solid var(--texto); margin-left: 0; padding-left: 0.8rem; }
+blockquote { border-left: 2px solid var(--linha); margin-left: 0; padding-left: 0.8rem; }
 
 /* CTF */
-.desafio { border-top: 1px solid var(--texto); margin-top: 1.5rem; }
+.desafio { border-top: 1px solid var(--linha); margin-top: 1.5rem; }
 .desafio h3 { margin-bottom: 0.3rem; }
 .dicas li { margin: 0.3rem 0; }
 .saida, .placar { white-space: pre-wrap; word-break: break-all; }
