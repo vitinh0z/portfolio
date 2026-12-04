@@ -43,3 +43,8 @@ Thumbs.db
 
 # VS Code
 .vscode/
+
+# Build e ferramentas locais
+target/
+.omc/
+.env
