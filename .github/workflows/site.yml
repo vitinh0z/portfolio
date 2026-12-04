@@ -26,6 +26,9 @@ jobs:
 
       - name: Gerar o site
         run: sh site/build.sh
+        env:
+          # Variável do repositório (Settings > Variables), ex.: https://api.seudominio.dev
+          API_URL: ${{ vars.API_URL }}
 
       - name: Procurar links quebrados
         uses: lycheeverse/lychee-action@v2

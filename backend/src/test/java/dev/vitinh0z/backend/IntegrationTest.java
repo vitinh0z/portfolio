@@ -15,7 +15,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         "spring.security.oauth2.client.registration.github.client-secret=teste",
         "app.admin.github-id=1",
         "app.hash-key=chave-de-teste-com-mais-de-32-caracteres",
-        "app.site-url=https://site.test"
+        "app.site-url=https://site.test",
+        "app.cors.allowed-origins=https://site.test"
 })
 @AutoConfigureMockMvc
 @Import(CaixaDeEntrada.Config.class)
