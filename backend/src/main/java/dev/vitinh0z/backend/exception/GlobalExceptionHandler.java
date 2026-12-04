@@ -8,19 +8,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
-// Mapeia as exceptions de dominio para status HTTP (RFC 7807 / ProblemDetail).
+// Mapeia as exceptions para status HTTP (RFC 7807 / ProblemDetail).
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    @ExceptionHandler(VisitorNotFoundException.class)
-    public ProblemDetail handleNotFound(VisitorNotFoundException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
-
-    @ExceptionHandler(MessageException.class)
-    public ProblemDetail handleMessageConflict(MessageException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
-    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
