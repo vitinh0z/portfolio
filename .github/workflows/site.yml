@@ -31,6 +31,8 @@ jobs:
           API_URL: ${{ vars.API_URL }}
           # Mesmo segredo da API: gera as flags 1 e 2 do CTF (sem ele, o site sai com flags de dev).
           CTF_SECRET: ${{ secrets.CTF_SECRET }}
+          # E-mail de contato da página de privacidade (LGPD). Obrigatório no CI.
+          CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
 
       - name: Procurar links quebrados
         uses: lycheeverse/lychee-action@v2

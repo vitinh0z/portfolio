@@ -26,8 +26,9 @@ Se ela cair, o blog continua no ar.
 
 **Segurança:** tudo começa fechado (`denyAll`) e cada endpoint público é
 liberado um a um. O admin entra pelo OAuth do GitHub e só uma conta recebe
-`ROLE_ADMIN`. A cobrança guarda o IP como HMAC, e o e-mail de quem segue
-some quando a pessoa se descadastra.
+`ROLE_ADMIN`. A cobrança guarda o IP como HMAC e um job apaga esse hash quando
+o dia vira; o e-mail de quem segue some quando a pessoa se descadastra (ou em
+48 h, se nunca confirmou).
 
 **Este bloco** vem de `GET /status`. Um filtro de servlet mede cada
 requisição (inclusive as barradas pelo Spring Security) e guarda as últimas
@@ -50,7 +51,8 @@ mostram "indisponível".
 
 **Sobre os seus dados:** se você seguir uma meta, guardo só o seu e-mail, e
 ele é apagado quando você pede para sair. Se você cobrar uma meta, não
-guardo o seu endereço de internet, só um código que não dá para desfazer.
+guardo o seu endereço de internet, só um código feito a partir dele, e esse
+código some no fim do dia. Os detalhes estão na [página de privacidade](privacidade.html).
 
 **Os números abaixo** são de verdade e mudam enquanto você lê: há quanto
 tempo o servidor está ligado, quanto ele demora para responder e quantas
