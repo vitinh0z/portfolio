@@ -1,0 +1,62 @@
+/* Preto e branco, uma coluna. Títulos em serif, texto em monospace. */
+:root {
+  --fundo: #fff;
+  --texto: #000;
+  --apagado: #555;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #000;
+    --texto: #fff;
+    --apagado: #aaa;
+  }
+}
+
+body {
+  max-width: 72ch;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+h1, h2, h3, .logo {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+h1 { font-size: 2rem; margin-bottom: 0; }
+h2 { font-size: 1.6rem; margin: 2rem 0 0; }
+
+a { color: inherit; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  font-size: 2.6rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.meta { color: var(--apagado); font-size: 0.85rem; margin-top: 0.2rem; }
+
+pre {
+  overflow-x: auto;
+  padding: 0.8rem;
+  border: 1px solid var(--texto);
+}
+
+/* Duas leituras: os rádios escondem a versão que não foi escolhida.
+   Navegador sem :has() mostra as duas, uma depois da outra. */
+.leitura { border: 1px solid var(--texto); display: inline-block; }
+.leitura input { accent-color: var(--texto); }
+body:has(.leitura input[value="simples"]:checked) .tecnico { display: none; }
+body:has(.leitura input[value="tecnico"]:checked) .simples { display: none; }
