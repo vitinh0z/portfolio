@@ -16,7 +16,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         "app.admin.github-id=1",
         "app.hash-key=chave-de-teste-com-mais-de-32-caracteres",
         "app.site-url=https://site.test",
-        "app.cors.allowed-origins=https://site.test"
+        "app.cors.allowed-origins=https://site.test",
+        "app.ctf.secret=segredo-de-teste"
 })
 @AutoConfigureMockMvc
 @Import(CaixaDeEntrada.Config.class)

@@ -31,4 +31,17 @@ done
 printf '%s' "$lista" | pandoc -f markdown --standalone \
   --template=templates/page.html -V root="" -o "$SAIDA/index.html"
 
+# CTF: as flags 1 e 2 moram no site. Saem do mesmo segredo que a API usa
+# (secret CTF_SECRET no GitHub), então nenhuma flag fica escrita no repositório.
+flag() {
+  printf 'vtz{%s}' "$(printf 'desafio-%s' "$1" | openssl dgst -sha256 -hmac "${CTF_SECRET:-dev}" | awk '{print $NF}' | cut -c1-20)"
+}
+# Desafio 1: um comentário esquecido no HTML da página "sobre".
+sed -i "s|<!-- ctf-1 -->|<!-- TODO(vitinh0z): tirar isto antes de publicar: $(flag 1) -->|" "$SAIDA/sobre.html"
+# Desafio 2: o robots.txt "esconde" um caminho, mas qualquer um pode ler o robots.txt.
+printf 'User-agent: *\nDisallow: /rascunhos-nao-publicados/\n' > "$SAIDA/robots.txt"
+mkdir -p "$SAIDA/rascunhos-nao-publicados"
+printf '<!DOCTYPE html><meta charset="utf-8"><title>rascunhos</title><pre>Rascunho, não publicar.\n%s</pre>\n' \
+  "$(flag 2)" > "$SAIDA/rascunhos-nao-publicados/index.html"
+
 echo "site gerado em $(pwd)/$SAIDA"

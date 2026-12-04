@@ -15,7 +15,7 @@ public class SecurityConfig {
 
     // Escritas públicas: sem sessão, então não há o que o CSRF proteger.
     private static final String[] ESCRITAS_PUBLICAS = {
-            "/goals/*/followers", "/goals/*/nudges", "/followers/confirm", "/followers/unsubscribe"
+            "/goals/*/followers", "/goals/*/nudges", "/followers/confirm", "/followers/unsubscribe", "/ctf/**"
     };
 
     // Tudo começa fechado: cada fatia libera os próprios endpoints públicos aqui.
@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers(ESCRITAS_PUBLICAS))
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/goals", "/goals/*", "/status").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/goals", "/goals/*", "/status", "/ctf/**").permitAll()
                         .requestMatchers(HttpMethod.POST, ESCRITAS_PUBLICAS).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())

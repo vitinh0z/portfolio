@@ -28,6 +28,14 @@ public class Hasher {
     }
 
     public String hmac(String valor) {
+        return hmacHex(chave, valor);
+    }
+
+    public static String hmacHex(String chave, String valor) {
+        return hmacHex(new SecretKeySpec(chave.getBytes(StandardCharsets.UTF_8), "HmacSHA256"), valor);
+    }
+
+    private static String hmacHex(SecretKeySpec chave, String valor) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(chave);

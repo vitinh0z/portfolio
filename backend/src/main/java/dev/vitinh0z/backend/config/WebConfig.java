@@ -20,7 +20,7 @@ public class WebConfig {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(origens);
         cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE"));
-        cors.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
+        cors.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN", "X-Jogador", "Authorization"));
         cors.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
         fonte.registerCorsConfiguration("/**", cors);

@@ -152,9 +152,10 @@ Fora de propósito: SQL injection real (o H2 permite executar Java), SSRF real e
 
 ### Flags e placar
 
-- Formato `vtz{...}`. As flags **não ficam no repositório**: as do site vêm dos
-  secrets do GitHub na build, as da API vêm de variáveis de ambiente.
-- Apelido sem login. Na primeira flag o jogador recebe um token guardado no navegador.
+- Formato `vtz{HMAC-SHA256(CTF_SECRET, "desafio-N")[0:20]}`. As flags **não ficam no
+  repositório**: a API e o build do site (openssl) calculam a partir do mesmo segredo.
+- Apelido sem login, escolhido antes de jogar: assim o servidor registra quem usou dica.
+  O jogador recebe um token guardado no navegador; o banco guarda só o hash.
 - Envio com limite por IP. Ranking por pontos e, no empate, por quem chegou primeiro.
 - Modo guiado: dicas liberadas uma por vez até a solução. Depois de resolver,
   a explicação da falha nas duas leituras e como se proteger.
