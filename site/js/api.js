@@ -2,6 +2,8 @@
 // Tudo que vem da API entra na página por textContent, nunca como HTML.
 import { API_URL } from "./config.js";
 
+// TODO: remover. A rota antiga /ctf/api/v0/usuarios ainda responde, mas ninguém mais usa.
+
 const FRASES = {
   GOAL_NOT_FOUND: "Essa meta não existe.",
   STEP_NOT_FOUND: "Essa etapa não existe mais.",
@@ -12,6 +14,13 @@ const FRASES = {
   SLUG_TAKEN: "Já existe uma meta com esse endereço.",
   INVALID_INPUT: "Confira os campos.",
   OFFLINE: "A API está indisponível agora.",
+  WRONG_FLAG: "Essa não é a flag. Tente de novo.",
+  NICKNAME_TAKEN: "Esse apelido já está em uso.",
+  INVALID_NICKNAME: "Use de 3 a 20 letras, números, _ ou -.",
+  UNKNOWN_PLAYER: "Escolha um apelido antes.",
+  BAD_LOGIN: "Usuário ou senha errados.",
+  BAD_TOKEN: "Token inválido.",
+  NOTE_NOT_FOUND: "Essa nota não existe.",
 };
 
 export const STATUS = {

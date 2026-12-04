@@ -29,6 +29,8 @@ jobs:
         env:
           # Variável do repositório (Settings > Variables), ex.: https://api.seudominio.dev
           API_URL: ${{ vars.API_URL }}
+          # Mesmo segredo da API: gera as flags 1 e 2 do CTF (sem ele, o site sai com flags de dev).
+          CTF_SECRET: ${{ secrets.CTF_SECRET }}
 
       - name: Procurar links quebrados
         uses: lycheeverse/lychee-action@v2
