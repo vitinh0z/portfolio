@@ -7,6 +7,12 @@ COPY src src
 RUN ./mvnw -B -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
+# Preenchidos pelo CI: aparecem em /status. Sem eles, a página mostra "dev".
+ARG APP_COMMIT=dev
+ARG APP_BUILT_AT
+ARG APP_TESTS
+ARG APP_COVERAGE
+ENV APP_COMMIT=$APP_COMMIT APP_BUILT_AT=$APP_BUILT_AT APP_TESTS=$APP_TESTS APP_COVERAGE=$APP_COVERAGE
 RUN addgroup -S app && adduser -S app -G app
 USER app
 WORKDIR /app

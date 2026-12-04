@@ -116,8 +116,9 @@ E-mail por SMTP (Spring Mail). O provedor fica para depois.
 - Bloco ao vivo busca `GET /status`:
   API no ar há quanto tempo, versão (commit e data do deploy), p50/p95 da última hora,
   requisições nas últimas 24 h com gráfico por hora, banco ok, testes e cobertura.
-- Actuator + Micrometer coletam. **`/actuator` não fica público.** O `/status`
-  devolve só esses números.
+- Um filtro de servlet próprio mede cada requisição (inclusive as barradas pelo
+  Spring Security). Sem Actuator: nenhum endpoint de métricas exposto, nenhuma
+  dependência a mais. O `/status` devolve só esses números, com `no-store`.
 - O gráfico de 24 h fica em memória e zera no reinício. A página avisa.
 - Commit, data, número de testes e cobertura (JaCoCo) entram na imagem na build.
 

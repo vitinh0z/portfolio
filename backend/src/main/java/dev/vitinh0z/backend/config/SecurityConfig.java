@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers(ESCRITAS_PUBLICAS))
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/goals", "/goals/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/goals", "/goals/*", "/status").permitAll()
                         .requestMatchers(HttpMethod.POST, ESCRITAS_PUBLICAS).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())

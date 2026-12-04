@@ -14,6 +14,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.numeros.outputs.tests }}
+      coverage: ${{ steps.numeros.outputs.coverage }}
     defaults:
       run:
         working-directory: backend
@@ -28,6 +31,16 @@ jobs:
 
       - name: Testes (Testcontainers usa o Docker do runner)
         run: ./mvnw -B verify
+
+      # Vão para a página "como este site funciona".
+      - name: Contar testes e cobertura
+        id: numeros
+        run: |
+          tests=$(grep -ho '<testsuite [^>]*' target/surefire-reports/TEST-*.xml | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END{print s}')
+          coverage=$(awk -F, 'NR>1{m+=$8;c+=$9} END{printf "%.1f", 100*c/(m+c)}' target/site/jacoco/jacoco.csv)
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+          echo "coverage=$coverage" >> "$GITHUB_OUTPUT"
+          echo "$tests testes, $coverage% de cobertura de linhas"
 
   image:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -49,6 +62,11 @@ jobs:
         with:
           context: backend
           push: true
+          build-args: |
+            APP_COMMIT=${{ github.sha }}
+            APP_BUILT_AT=${{ github.event.head_commit.timestamp }}
+            APP_TESTS=${{ needs.test.outputs.tests }}
+            APP_COVERAGE=${{ needs.test.outputs.coverage }}
           tags: |
             ghcr.io/${{ github.repository_owner }}/portfolio-api:latest
             ghcr.io/${{ github.repository_owner }}/portfolio-api:${{ github.sha }}
