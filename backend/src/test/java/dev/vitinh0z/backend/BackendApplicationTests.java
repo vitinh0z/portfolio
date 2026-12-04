@@ -43,6 +43,16 @@ class BackendApplicationTests extends IntegrationTest {
     }
 
     @Test
+    void visitanteAnonimo_naoGanhaCookieDeSessao() throws Exception {
+        // A página de privacidade promete "nenhum cookie para visitantes": isto protege a promessa.
+        mvc.perform(get("/admin/me")).andExpect(header().doesNotExist("Set-Cookie"));
+        // Navegação direta pelo navegador (Accept: text/html) é o caso em que o request cache salvaria a URL.
+        mvc.perform(get("/admin/me").accept(org.springframework.http.MediaType.TEXT_HTML))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+        mvc.perform(get("/goals")).andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    @Test
     void rotaNaoLiberada_ficaFechada() throws Exception {
         mvc.perform(get("/qualquer-coisa")).andExpect(status().isUnauthorized());
     }

@@ -52,7 +52,7 @@ mostram "indisponível".
 **Sobre os seus dados:** se você seguir uma meta, guardo só o seu e-mail, e
 ele é apagado quando você pede para sair. Se você cobrar uma meta, não
 guardo o seu endereço de internet, só um código feito a partir dele, e esse
-código some no fim do dia. Os detalhes estão na [página de privacidade](privacidade.html).
+código some na madrugada seguinte. Os detalhes estão na [página de privacidade](privacidade.html).
 
 **Os números abaixo** são de verdade e mudam enquanto você lê: há quanto
 tempo o servidor está ligado, quanto ele demora para responder e quantas

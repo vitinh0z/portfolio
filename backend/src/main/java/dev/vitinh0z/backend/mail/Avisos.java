@@ -60,7 +60,8 @@ public class Avisos {
         try {
             mailer.enviar(para, assunto, texto);
         } catch (RuntimeException e) {
-            log.warn("Falha ao enviar e-mail \"{}\": {}", assunto, e.getMessage());
+            // Só a classe da exceção: a mensagem do SMTP costuma trazer o endereço.
+            log.warn("Falha ao enviar e-mail \"{}\": {}", assunto, e.getClass().getSimpleName());
         }
     }
 }

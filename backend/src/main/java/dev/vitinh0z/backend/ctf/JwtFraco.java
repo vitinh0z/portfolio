@@ -1,6 +1,6 @@
 package dev.vitinh0z.backend.ctf;
 
-import dev.vitinh0z.backend.shared.Hasher;
+import dev.vitinh0z.backend.shared.Cripto;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -52,7 +52,7 @@ final class JwtFraco {
     }
 
     private static String assinar(String corpo) {
-        byte[] hmac = HexFormat.of().parseHex(Hasher.hmacHex(CHAVE_FRACA, corpo));
+        byte[] hmac = HexFormat.of().parseHex(Cripto.hmacHex(CHAVE_FRACA, corpo));
         return B64.encodeToString(hmac);
     }
 

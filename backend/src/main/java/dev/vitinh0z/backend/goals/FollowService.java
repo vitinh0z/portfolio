@@ -2,6 +2,8 @@ package dev.vitinh0z.backend.goals;
 
 import dev.vitinh0z.backend.mail.Avisos;
 import dev.vitinh0z.backend.shared.ApiException;
+import dev.vitinh0z.backend.shared.Cripto;
+import dev.vitinh0z.backend.shared.DepoisDoCommit;
 import dev.vitinh0z.backend.shared.Hasher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,15 +48,16 @@ public class FollowService {
         if (follower.confirmado() || reenvioCedoDemais(follower, agora)) {
             return;
         }
-        String token = Hasher.novoToken();
-        follower.aguardarConfirmacao(Hasher.sha256(token), agora);
+        String token = Cripto.novoToken();
+        follower.aguardarConfirmacao(Cripto.sha256(token), agora);
         followers.save(follower);
-        avisos.confirmarSeguir(normalizado, goal.getTitle(), token);
+        String titulo = goal.getTitle();
+        DepoisDoCommit.executar(() -> avisos.confirmarSeguir(normalizado, titulo, token));
     }
 
     @Transactional
     public void confirmar(String token) {
-        Follower follower = followers.findByConfirmTokenHash(Hasher.sha256(token))
+        Follower follower = followers.findByConfirmTokenHash(Cripto.sha256(token))
                 .filter(f -> !f.confirmacaoExpirou(VALIDADE_CONFIRMACAO, clock.instant()))
                 .orElseThrow(() -> ApiException.notFound("INVALID_TOKEN"));
         follower.confirmar(clock.instant());

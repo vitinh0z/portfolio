@@ -17,16 +17,17 @@ os seus dados: [CONTATO_PRIVACIDADE].
 - **Base legal:** seu consentimento. Você digita o e-mail e confirma pelo link
   que chega nele.
 - **Até quando:** até você sair, pelo link presente em todo e-mail. Aí o
-  registro é **apagado**, não só desativado. Se você não confirmar em 48
-  horas, o pedido também é apagado.
+  registro é **apagado**, não só desativado. O link de confirmação vale 48
+  horas; se você não confirmar, o pedido é apagado na limpeza da madrugada
+  seguinte (no máximo uns 3 dias depois).
 
 **Se você cobrar uma meta**
 
 - **O quê:** a data e um código calculado a partir do seu endereço de
   internet (IP) com uma chave secreta do servidor. O IP em si não é guardado.
 - **Para quê:** permitir uma cobrança por pessoa, por meta, por dia.
-- **Até quando:** o código é apagado assim que o dia termina. Fica só a
-  contagem de cobranças.
+- **Até quando:** o código é apagado na limpeza da madrugada seguinte. Fica
+  só a contagem de cobranças.
 
 **Se você jogar o CTF**
 
@@ -46,13 +47,16 @@ os seus dados: [CONTATO_PRIVACIDADE].
   texto é servida pelo próprio site.
 - A página "como funciona" conta requisições e mede o tempo de resposta, sem
   guardar IP. Esses números ficam só na memória e somem quando o servidor reinicia.
+- Para segurar abuso (por exemplo, muitas tentativas seguidas), a API lembra
+  do seu IP por no máximo uma hora, só na memória, sem gravar em lugar nenhum.
 
 ## Quem mais vê esses dados
 
 - **GitHub Pages**, que hospeda as páginas, pode registrar acessos segundo a
   [política de privacidade do GitHub](https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement).
 - O **servidor da API** e o **serviço de e-mail** que envia os avisos
-  processam os dados acima só para fazer o site funcionar.
+  processam os dados acima só para fazer o site funcionar. O servidor que
+  hospeda a API pode registrar o IP de quem acessa, como qualquer servidor web.
 
 ## Seus direitos (LGPD)
 

@@ -25,7 +25,7 @@ public interface NudgeRepository extends JpaRepository<Nudge, UUID> {
     @Query("""
             select new dev.vitinh0z.backend.goals.NudgeRepository$PorMeta(n.goal.title, count(n))
             from Nudge n where n.createdAt >= :desde
-            group by n.goal.title order by count(n) desc
+            group by n.goal.id, n.goal.title order by count(n) desc
             """)
     List<PorMeta> contarDesde(Instant desde);
 }

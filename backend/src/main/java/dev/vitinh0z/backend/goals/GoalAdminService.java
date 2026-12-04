@@ -2,6 +2,7 @@ package dev.vitinh0z.backend.goals;
 
 import dev.vitinh0z.backend.mail.Avisos;
 import dev.vitinh0z.backend.shared.ApiException;
+import dev.vitinh0z.backend.shared.DepoisDoCommit;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,7 @@ public class GoalAdminService {
         if (edicao.title() != null) goal.setTitle(edicao.title());
         if (edicao.description() != null) goal.setDescription(edicao.description());
         if (edicao.status() != null) goal.setStatus(edicao.status());
+        if (edicao.status() == GoalStatus.EM_ANDAMENTO) goal.setFinalNote(null); // reaberta: a nota de encerramento sai
         if (edicao.dueDate() != null) goal.setDueDate(edicao.dueDate());
         if (edicao.finalNote() != null) goal.setFinalNote(edicao.finalNote());
     }
@@ -72,6 +74,9 @@ public class GoalAdminService {
     public void checkIn(String slug, String texto) {
         Goal goal = goals.porSlug(slug);
         checkIns.save(new CheckIn(goal, texto, clock.instant()));
-        avisos.novoCheckIn(goal.getTitle(), goal.getSlug(), texto, follows.destinatarios(goal));
+        var destinatarios = follows.destinatarios(goal);
+        String titulo = goal.getTitle();
+        String slugDaMeta = goal.getSlug();
+        DepoisDoCommit.executar(() -> avisos.novoCheckIn(titulo, slugDaMeta, texto, destinatarios));
     }
 }

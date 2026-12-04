@@ -1,6 +1,6 @@
 package dev.vitinh0z.backend.ctf;
 
-import dev.vitinh0z.backend.shared.Hasher;
+import dev.vitinh0z.backend.shared.Cripto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,11 +19,15 @@ public class Flags {
     private final String segredo;
 
     public Flags(@Value("${app.ctf.secret}") String segredo) {
+        // A flag 1 é pública: com segredo curto, dá para quebrá-lo por dicionário e calcular as outras.
+        if (segredo.length() < 32) {
+            throw new IllegalStateException("app.ctf.secret (CTF_SECRET) precisa de pelo menos 32 caracteres");
+        }
         this.segredo = segredo;
     }
 
     public String flag(int desafio) {
-        return "vtz{" + Hasher.hmacHex(segredo, "desafio-" + desafio).substring(0, 20) + "}";
+        return "vtz{" + Cripto.hmacHex(segredo, "desafio-" + desafio).substring(0, 20) + "}";
     }
 
     public OptionalInt desafioDa(String tentativa) {

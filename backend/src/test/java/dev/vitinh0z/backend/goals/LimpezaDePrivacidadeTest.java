@@ -32,7 +32,8 @@ class LimpezaDePrivacidadeTest extends IntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"%s\",\"title\":\"Limpeza\"}".formatted(slug)));
         mvc.perform(post("/goals/" + slug + "/followers").with(r -> { r.setRemoteAddr("10.77.0.1"); return r; })
                 .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"esqueceu@example.com\"}"));
-        mvc.perform(post("/goals/" + slug + "/nudges").with(r -> { r.setRemoteAddr("10.77.0.2"); return r; }));
+        mvc.perform(post("/goals/" + slug + "/nudges").with(r -> { r.setRemoteAddr("10.77.0.2"); return r; })
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
 
         assertThat(pendentes(slug)).isEqualTo(1);
         assertThat(ipsGuardados(slug)).isEqualTo(1);
@@ -42,8 +43,9 @@ class LimpezaDePrivacidadeTest extends IntegrationTest {
         assertThat(pendentes(slug)).isEqualTo(1);
         assertThat(ipsGuardados(slug)).isEqualTo(1);
 
-        // Dois dias depois: o pedido vencido some e o hash do IP vira null, mas a cobrança continua contando.
-        limpeza.limpar(Instant.now().plus(Duration.ofHours(49)), LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(2));
+        // No dia seguinte, depois de 48 h do pedido: o pedido vencido some e o hash do IP vira null,
+        // mas a cobrança continua contando.
+        limpeza.limpar(Instant.now().plus(Duration.ofHours(49)), LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(1));
         assertThat(pendentes(slug)).isZero();
         assertThat(ipsGuardados(slug)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from nudge n join goal g on g.id = n.goal_id where g.slug = ?",

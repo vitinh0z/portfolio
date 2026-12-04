@@ -1,7 +1,7 @@
 package dev.vitinh0z.backend.ctf;
 
 import dev.vitinh0z.backend.shared.ApiException;
-import dev.vitinh0z.backend.shared.Hasher;
+import dev.vitinh0z.backend.shared.Cripto;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,8 +52,8 @@ public class Placar {
         if (repo.existsByNickname(apelido)) {
             throw new ApiException(HttpStatus.CONFLICT, "NICKNAME_TAKEN");
         }
-        String token = Hasher.novoToken();
-        repo.save(new Jogador(apelido, Hasher.sha256(token), clock.instant()));
+        String token = Cripto.novoToken();
+        repo.save(new Jogador(apelido, Cripto.sha256(token), clock.instant()));
         return token;
     }
 
@@ -98,7 +98,7 @@ public class Placar {
         if (token == null || token.isBlank()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNKNOWN_PLAYER");
         }
-        return repo.findByTokenHash(Hasher.sha256(token))
+        return repo.findByTokenHash(Cripto.sha256(token))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNKNOWN_PLAYER"));
     }
 }

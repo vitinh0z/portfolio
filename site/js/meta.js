@@ -1,4 +1,4 @@
-import { api, barra, data, el, mensagem, STATUS } from "./api.js";
+import { api, barra, data, dia, el, mensagem, STATUS } from "./api.js";
 
 const alvo = document.getElementById("meta");
 const slug = new URLSearchParams(location.search).get("m") ?? "";
@@ -12,7 +12,7 @@ function etapas(lista) {
 function checkIns(lista) {
   if (lista.length === 0) return el("p", { class: "meta" }, "Nenhum check-in ainda.");
   return el("ul", { class: "checkins" },
-    ...lista.map((c) => el("li", {}, el("span", { class: "meta" }, data(c.createdAt)), " ", c.text)));
+    ...lista.map((c) => el("li", {}, el("span", { class: "meta" }, dia(c.createdAt)), " ", c.text)));
 }
 
 function formSeguir() {
@@ -37,7 +37,7 @@ function botaoCobrar() {
   const botao = el("button", { type: "button" }, "cobrar");
   botao.addEventListener("click", async () => {
     try {
-      await api(`/goals/${encodeURIComponent(slug)}/nudges`, { method: "POST" });
+      await api(`/goals/${encodeURIComponent(slug)}/nudges`, { method: "POST", body: {} });
       status.textContent = " Cobrança registrada. Ela entra no resumo da semana.";
       botao.disabled = true;
     } catch (erro) {

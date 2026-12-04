@@ -5,9 +5,11 @@ services:
     environment:
       POSTGRES_DB: portfolio
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      # Senha de desenvolvimento. Em servidor, defina DB_PASSWORD no .env.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    # Só na máquina local: o Docker publica portas por cima do firewall.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,6 +26,7 @@ services:
         required: false
     environment:
       DB_HOST: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
     ports:
@@ -36,7 +39,7 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   postgres_data:

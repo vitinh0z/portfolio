@@ -15,7 +15,10 @@ class CtfIsoladoTest {
     @ArchTest
     static final ArchRule ctfNaoEnxergaORestoDaAplicacao = noClasses()
             .that().resideInAPackage("..ctf..")
-            .should().dependOnClassesThat().resideInAnyPackage("..goals..", "..config..", "..mail..", "..status..");
+            .should().dependOnClassesThat().resideInAnyPackage("..goals..", "..config..", "..mail..", "..status..",
+                    "org.springframework.security..", "org.springframework.jdbc..", "javax.sql..")
+            // O Hasher guarda a HASH_KEY (links de descadastro, IPs). O CTF só usa o Cripto, sem chave.
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("dev.vitinh0z.backend.shared.Hasher");
 
     @ArchTest
     static final ArchRule ninguemUsaOCtf = noClasses()

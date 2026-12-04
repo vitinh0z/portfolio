@@ -1,13 +1,16 @@
 package dev.vitinh0z.backend.goals;
 
 import dev.vitinh0z.backend.shared.ApiException;
+import dev.vitinh0z.backend.shared.ClientIp;
 import dev.vitinh0z.backend.shared.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,10 +58,14 @@ public class GoalController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void seguir(@PathVariable String slug, @Valid @RequestBody PedidoSeguir pedido,
                        HttpServletRequest request) {
-        if (!limiteSeguir.tentar(request.getRemoteAddr())) {
+        if (!limiteSeguir.tentar(ClientIp.de(request))) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED");
         }
-        follows.seguir(slug, pedido.email());
+        try {
+            follows.seguir(slug, pedido.email());
+        } catch (DataIntegrityViolationException pedidoSimultaneo) {
+            // Dois pedidos iguais ao mesmo tempo: o outro já foi gravado. Resposta igual, como sempre.
+        }
     }
 
     @PostMapping("/followers/confirm")
@@ -73,9 +80,10 @@ public class GoalController {
         follows.descadastrar(token.token());
     }
 
-    @PostMapping("/goals/{slug}/nudges")
+    // Exige JSON: força o preflight de CORS, então outro site não consegue cobrar pelo visitante dele.
+    @PostMapping(value = "/goals/{slug}/nudges", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cobrar(@PathVariable String slug, HttpServletRequest request) {
-        nudges.cobrar(slug, request.getRemoteAddr());
+        nudges.cobrar(slug, ClientIp.de(request));
     }
 }

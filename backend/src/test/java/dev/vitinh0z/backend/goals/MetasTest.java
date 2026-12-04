@@ -30,6 +30,9 @@ class MetasTest extends IntegrationTest {
 
     private String slug;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @BeforeEach
     void novaMeta() throws Exception {
         caixa.limpar();
@@ -69,7 +72,8 @@ class MetasTest extends IntegrationTest {
         assertThat(aviso.texto()).contains("Terminei o capítulo 5").contains("descadastrar.html?token=");
 
         publico(post("/followers/unsubscribe"), token(aviso.token())).andExpect(status().isNoContent());
-        mvc.perform(get("/goals/" + slug)).andExpect(jsonPath("$.resumo.followers").value(0));
+        // A linha some de verdade, não só o confirmado_em.
+        assertThat(jdbc.queryForObject("select count(*) from follower where email = 'ana@example.com'", Integer.class)).isZero();
     }
 
     @Test
@@ -114,6 +118,19 @@ class MetasTest extends IntegrationTest {
         cobrar(ip()).andExpect(status().isNoContent());
 
         mvc.perform(get("/goals/" + slug)).andExpect(jsonPath("$.resumo.nudges").value(2));
+    }
+
+    @Test
+    void cobrarSemJson_recusado() throws Exception {
+        // Outro site conseguiria mandar um POST simples sem preflight; com JSON obrigatório, não.
+        mvc.perform(post("/goals/" + slug + "/nudges").with(deIp(ip()))).andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
+    void reabrirMeta_tiraANotaFinal() throws Exception {
+        comoDono(patch("/admin/goals/" + slug), "{\"status\": \"ABANDONADA\", \"finalNote\": \"parei\"}");
+        comoDono(patch("/admin/goals/" + slug), "{\"status\": \"EM_ANDAMENTO\"}");
+        mvc.perform(get("/goals/" + slug)).andExpect(jsonPath("$.finalNote").doesNotExist());
     }
 
     @Test
@@ -173,7 +190,7 @@ class MetasTest extends IntegrationTest {
     }
 
     private ResultActions cobrar(String ip) throws Exception {
-        return mvc.perform(post("/goals/" + slug + "/nudges").with(deIp(ip)));
+        return publico(post("/goals/" + slug + "/nudges").with(deIp(ip)), "{}");
     }
 
     private ResultActions comoDono(MockHttpServletRequestBuilder req, String json) throws Exception {

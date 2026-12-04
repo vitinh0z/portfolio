@@ -11,10 +11,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,8 +25,8 @@ jobs:
         env:
           # Variável do repositório (Settings > Variables), ex.: https://api.seudominio.dev
           API_URL: ${{ vars.API_URL }}
-          # Mesmo segredo da API: gera as flags 1 e 2 do CTF (sem ele, o site sai com flags de dev).
-          CTF_SECRET: ${{ secrets.CTF_SECRET }}
+          # Mesmo segredo da API: gera as flags 1 e 2 do CTF. Só no publish: PR usa flags de dev.
+          CTF_SECRET: ${{ github.event_name != 'pull_request' && secrets.CTF_SECRET || '' }}
           # E-mail de contato da página de privacidade (LGPD). Obrigatório no CI.
           CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
 
@@ -48,6 +44,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    # Só o deploy entra na fila do Pages: um PR não pode tomar o lugar de um deploy pendente.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

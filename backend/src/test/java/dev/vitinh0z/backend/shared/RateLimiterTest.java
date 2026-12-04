@@ -44,4 +44,17 @@ class RateLimiterTest {
         relogio.agora = relogio.agora.plus(Duration.ofMinutes(1));
         assertThat(limiter.tentar("ip")).isTrue();
     }
+
+    @Test
+    void muitasChavesNovas_recusaEmVezDeCrescer() {
+        RateLimiter generoso = new RateLimiter(100, Duration.ofMinutes(1), relogio);
+        for (int i = 0; i < RateLimiter.MAX_CHAVES; i++) {
+            generoso.tentar("ip-" + i);
+        }
+        assertThat(generoso.tentar("ip-novo")).isFalse();
+        assertThat(generoso.tentar("ip-1")).isTrue(); // quem já estava continua sendo atendido
+
+        relogio.agora = relogio.agora.plus(Duration.ofMinutes(1));
+        assertThat(generoso.tentar("ip-novo")).isTrue(); // as janelas venceram e liberaram espaço
+    }
 }

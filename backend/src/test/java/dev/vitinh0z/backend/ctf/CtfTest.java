@@ -2,7 +2,7 @@ package dev.vitinh0z.backend.ctf;
 
 import com.jayway.jsonpath.JsonPath;
 import dev.vitinh0z.backend.IntegrationTest;
-import dev.vitinh0z.backend.shared.Hasher;
+import dev.vitinh0z.backend.shared.Cripto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -27,10 +27,16 @@ class CtfTest extends IntegrationTest {
     Flags flags;
 
     @Test
-    void flagTemOFormatoDoSiteEOpensslCalcula() {
-        // O build.sh calcula: printf 'desafio-1' | openssl dgst -sha256 -hmac "$CTF_SECRET" | cut -c1-20
-        String esperado = Hasher.hmacHex("segredo-de-teste", "desafio-1").substring(0, 20);
-        assertThat(flags.flag(1)).isEqualTo("vtz{" + esperado + "}");
+    void flagBateComAQueOBuildDoSiteCalcula() {
+        // Valor fixo, calculado uma vez com o mesmo comando do build.sh:
+        // printf 'desafio-1' | openssl dgst -sha256 -hmac segredo-de-teste-com-pelo-menos-32-chars | cut -c1-20
+        assertThat(flags.flag(1)).isEqualTo("vtz{eb1d15f2915b4109f67b}");
+    }
+
+    @Test
+    void segredoCurto_naoSobe() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new Flags("curto"))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -140,7 +146,7 @@ class CtfTest extends IntegrationTest {
 
     private static String forjar(String cabecalho, String payload, String chave) {
         String corpo = b64(cabecalho) + "." + b64(payload);
-        byte[] assinatura = HexFormat.of().parseHex(Hasher.hmacHex(chave, corpo));
+        byte[] assinatura = HexFormat.of().parseHex(Cripto.hmacHex(chave, corpo));
         return corpo + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(assinatura);
     }
 
