@@ -9,7 +9,7 @@ mkdir -p "$SAIDA"
 find "$SAIDA" -mindepth 1 -delete
 mkdir -p "$SAIDA/posts"
 cp style.css "$SAIDA/"
-cp -r js "$SAIDA/"
+cp -r js fonts "$SAIDA/"
 # Endereço da API: no CI vem da variável API_URL do repositório.
 printf 'export const API_URL = "%s";\n' "${API_URL:-http://localhost:8080}" > "$SAIDA/js/config.js"
 

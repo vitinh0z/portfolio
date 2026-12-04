@@ -1,4 +1,19 @@
-/* Preto e branco, uma coluna. Títulos em serif, texto em monospace. */
+/* Preto e branco, uma coluna. Títulos em serif, texto em Cascadia Mono. */
+
+/* Cascadia Mono (Microsoft, SIL OFL 1.1, ver fonts/OFL.txt) hospedada aqui:
+   sem ela, quem não tem o Windows Terminal cairia na Consolas. */
+@font-face {
+  font-family: "Cascadia Mono";
+  src: url("fonts/cascadia-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cascadia Mono";
+  src: url("fonts/cascadia-mono-latin-300-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
 :root {
   --fundo: #fff;
   --texto: #000;
@@ -22,8 +37,10 @@ body {
   padding: 0 1rem;
   background: var(--fundo);
   color: var(--texto);
-  font: 16px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font: 300 15px/1.7 "Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
+
+pre, code { font-family: inherit; font-size: inherit; }
 
 h1, h2, h3, .logo {
   font-family: "Times New Roman", Times, Georgia, serif;
