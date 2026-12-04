@@ -21,6 +21,7 @@ const FRASES = {
   BAD_LOGIN: "Usuário ou senha errados.",
   BAD_TOKEN: "Token inválido.",
   NOTE_NOT_FOUND: "Essa nota não existe.",
+  CONFLICT: "Alguém fez o mesmo pedido ao mesmo tempo. Tente de novo.",
 };
 
 export const STATUS = {
@@ -39,18 +40,26 @@ export class ApiError extends Error {
 
 export async function api(caminho, { method = "GET", body, headers = {}, credenciais = false } = {}) {
   let resposta;
+  let texto;
   try {
     resposta = await fetch(API_URL + caminho, {
       method,
       headers: body ? { "Content-Type": "application/json", ...headers } : headers,
       body: body ? JSON.stringify(body) : undefined,
       credentials: credenciais ? "include" : "omit",
+      signal: AbortSignal.timeout(10_000),
     });
+    texto = await resposta.text();
   } catch {
     throw new ApiError("OFFLINE", 0);
   }
-  const texto = await resposta.text();
-  const json = texto ? JSON.parse(texto) : null;
+  // Um proxy pode responder 502 em HTML: aí não há JSON e a API conta como fora do ar.
+  let json = null;
+  try {
+    json = texto ? JSON.parse(texto) : null;
+  } catch {
+    throw new ApiError(resposta.ok || resposta.status >= 500 ? "OFFLINE" : undefined, resposta.status);
+  }
   if (!resposta.ok) throw new ApiError(json?.code, resposta.status);
   return json;
 }
@@ -74,11 +83,16 @@ export function barra(feitas, total) {
   return `[${"█".repeat(cheias)}${"░".repeat(20 - cheias)}] ${feitas} de ${total}`;
 }
 
-// "2027-01-31" vira "31/01/2027" sem passar por Date (que mudaria o fuso).
+// Para datas sem hora (prazo, LocalDate): "2027-01-31" vira "31/01/2027" sem passar por Date.
 export function data(iso) {
   if (!iso) return null;
   const [ano, mes, dia] = iso.slice(0, 10).split("-");
   return `${dia}/${mes}/${ano}`;
+}
+
+// Para instantes (check-in, Instant em UTC): mostra o dia em São Paulo, não o de Greenwich.
+export function dia(instante) {
+  return new Date(instante).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
 export function mensagem(alvo, texto) {

@@ -80,7 +80,19 @@ const comoJogador = () => ({ "X-Jogador": token() });
 const texto = (valor) => (typeof valor === "function" ? valor() : valor);
 
 function dicasVistas() {
-  return JSON.parse(localStorage.getItem(CHAVE_DICAS) ?? "{}");
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_DICAS) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+// As dicas vistas são do jogador atual: trocar de jogador zera, senão o novo
+// veria as dicas do anterior sem ganhar o 💡.
+function trocarJogador(novoToken) {
+  localStorage.removeItem(CHAVE_DICAS);
+  if (novoToken) localStorage.setItem(CHAVE_TOKEN, novoToken);
+  else localStorage.removeItem(CHAVE_TOKEN);
 }
 
 function guardarDicas(n, quantas) {
@@ -98,7 +110,7 @@ function secaoJogador(eu) {
     evento.preventDefault();
     try {
       const { token: novo } = await api("/ctf/jogadores", { method: "POST", body: { apelido: apelido.value } });
-      localStorage.setItem(CHAVE_TOKEN, novo);
+      trocarJogador(novo);
       await desenhar();
     } catch (erro) {
       status.textContent = erro.message;
@@ -200,7 +212,7 @@ async function quemSouEu() {
   try {
     return await api("/ctf/eu", { headers: comoJogador() });
   } catch (erro) {
-    if (erro.status === 401) localStorage.removeItem(CHAVE_TOKEN);
+    if (erro.status === 401) trocarJogador(null);
     return null;
   }
 }
