@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$if(title)$$title$ · $endif$vitinh0z</title>
+<link rel="stylesheet" href="$root$style.css">
+$for(script)$
+<script type="module" src="$root$js/$script$"></script>
+$endfor$
+</head>
+<body>
+<header>
+<a class="logo" href="$root$index.html">&lt;vitinh0z&gt;</a>
+<nav><a href="$root$index.html">posts</a> <a href="$root$metas.html">metas</a> <a href="$root$sobre.html">sobre</a> <a href="$root$como-funciona.html">como funciona</a> <a href="$root$ctf.html">ctf</a></nav>
+</header>
+<main>
+$if(title)$
+<h1>$title$</h1>
+$endif$
+$if(date)$
+<p class="meta">$date$</p>
+$endif$
+$if(leituras)$
+<fieldset class="leitura">
+<legend>leitura</legend>
+<label><input type="radio" name="leitura" value="tecnico" checked> técnica</label>
+<label><input type="radio" name="leitura" value="simples"> sem jargão</label>
+</fieldset>
+$endif$
+$body$
+</main>
+<footer class="meta"><a href="$root$privacidade.html">privacidade</a></footer>
+</body>
+</html>

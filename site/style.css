@@ -1,0 +1,108 @@
+/* Preto e branco, uma coluna. Títulos em serif, texto em Cascadia Mono. */
+
+/* Cascadia Mono (Microsoft, SIL OFL 1.1, ver fonts/OFL.txt) hospedada aqui:
+   sem ela, quem não tem o Windows Terminal cairia na Consolas. */
+@font-face {
+  font-family: "Cascadia Mono";
+  src: url("fonts/cascadia-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cascadia Mono";
+  src: url("fonts/cascadia-mono-latin-300-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+:root {
+  --fundo: #fff;
+  --texto: #000;
+  --apagado: #555;
+  --linha: #000;
+}
+
+/* Escuro de app: nada de preto puro com branco puro, que cansa a vista. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #121212;
+    --texto: #e4e4e4;
+    --apagado: #9e9e9e;
+    --linha: #3a3a3a;
+  }
+}
+
+body {
+  max-width: 72ch;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 300 15px/1.7 "Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+pre, code { font-family: inherit; font-size: inherit; }
+
+h1, h2, h3, .logo {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+h1 { font-size: 2rem; margin-bottom: 0; }
+h2 { font-size: 1.6rem; margin: 2rem 0 0; }
+
+a { color: inherit; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  font-size: 2.6rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.meta { color: var(--apagado); font-size: 0.85rem; margin-top: 0.2rem; }
+
+pre {
+  overflow-x: auto;
+  padding: 0.8rem;
+  border: 1px solid var(--linha);
+}
+
+/* Duas leituras: os rádios escondem a versão que não foi escolhida.
+   Navegador sem :has() mostra as duas, uma depois da outra. */
+.leitura { border: 1px solid var(--linha); display: inline-block; }
+.leitura input { accent-color: var(--texto); }
+body:has(.leitura input[value="simples"]:checked) .tecnico { display: none; }
+body:has(.leitura input[value="tecnico"]:checked) .simples { display: none; }
+
+/* Metas e painel */
+.barra { border: none; padding: 0; margin: 0.4rem 0; }
+.etapas, .checkins { list-style: none; padding-left: 0; }
+.aviso { border-left: 2px solid var(--linha); padding-left: 0.8rem; }
+input, textarea, select, button {
+  font: inherit;
+  color: inherit;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  padding: 0.2rem 0.4rem;
+}
+button { cursor: pointer; }
+button:disabled { color: var(--apagado); border-color: var(--apagado); cursor: default; }
+textarea { width: 100%; min-height: 4rem; }
+.painel { border-top: 1px solid var(--linha); margin: 1.5rem 0; }
+.painel label { display: block; margin: 0.6rem 0; }
+blockquote { border-left: 2px solid var(--linha); margin-left: 0; padding-left: 0.8rem; }
+
+/* CTF */
+.desafio { border-top: 1px solid var(--linha); margin-top: 1.5rem; }
+.desafio h3 { margin-bottom: 0.3rem; }
+.dicas li { margin: 0.3rem 0; }
+.saida, .placar { white-space: pre-wrap; word-break: break-all; }
+
+footer { margin: 3rem 0 1rem; border-top: 1px solid var(--linha); padding-top: 0.5rem; }

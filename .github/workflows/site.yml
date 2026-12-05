@@ -1,0 +1,61 @@
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Gerar o site
+        run: sh site/build.sh
+        env:
+          # Variável do repositório (Settings > Variables), ex.: https://api.seudominio.dev
+          API_URL: ${{ vars.API_URL }}
+          # Mesmo segredo da API: gera as flags 1 e 2 do CTF. Só no publish: PR usa flags de dev.
+          CTF_SECRET: ${{ github.event_name != 'pull_request' && secrets.CTF_SECRET || '' }}
+          # E-mail de contato da página de privacidade (LGPD). Obrigatório no CI.
+          CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
+          # Site key do captcha da Cloudflare (Turnstile). É pública: aparece no HTML.
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+
+      - name: Procurar links quebrados
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress site/_site
+          fail: true
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/_site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    # Só o deploy entra na fila do Pages: um PR não pode tomar o lugar de um deploy pendente.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
