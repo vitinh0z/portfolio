@@ -1,0 +1,35 @@
+# Imagem nativa (GraalVM): sobe em menos de 1 s e gasta bem menos memória que a JVM.
+# A compilação pede uns 6 GB de RAM: roda no GitHub Actions, não em máquina pequena.
+# O Spring Boot 4 exige GraalVM 25 ou mais novo.
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+# O mvnw baixa o Maven em .zip.
+RUN microdnf install -y unzip && microdnf clean all
+WORKDIR /app
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN ./mvnw -B -q -Pnative dependency:go-offline
+COPY src src
+
+# O AOT decide as condições da autoconfiguração agora, na build, e não quando o app sobe.
+# Sem spring.mail.host aqui, o JavaMailSender ficaria de fora da imagem e nenhum e-mail
+# sairia, sem erro nenhum. O host de verdade vem do ambiente, em produção.
+ENV SPRING_MAIL_HOST=aot-placeholder
+RUN ./mvnw -B -Pnative native:compile -DskipTests
+# Trava: o código gerado só cita JavaMailSenderImpl se o bean de e-mail entrou.
+RUN grep -rq JavaMailSenderImpl target/spring-aot/main/sources \
+    || { echo "O AOT deixou o JavaMailSender de fora: os e-mails não sairiam." >&2; exit 1; }
+
+# O binário é ligado à glibc: não roda em Alpine.
+FROM debian:bookworm-slim
+# Preenchidos pelo CI: aparecem em /status. Sem eles, a página mostra "dev".
+ARG APP_COMMIT=dev
+ARG APP_BUILT_AT
+ARG APP_TESTS
+ARG APP_COVERAGE
+ENV APP_COMMIT=$APP_COMMIT APP_BUILT_AT=$APP_BUILT_AT APP_TESTS=$APP_TESTS APP_COVERAGE=$APP_COVERAGE
+RUN groupadd -r app && useradd -r -g app app
+USER app
+WORKDIR /app
+COPY --from=build /app/target/backend api
+EXPOSE 8080
+ENTRYPOINT ["/app/api"]

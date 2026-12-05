@@ -102,6 +102,11 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- Imagem nativa: ./mvnw -Pnative native:compile (precisa do GraalVM 25+). Ver Dockerfile.native. -->
+            <plugin>
+                <groupId>org.graalvm.buildtools</groupId>
+                <artifactId>native-maven-plugin</artifactId>
+            </plugin>
             <!-- Cobertura de testes: o CI lê target/site/jacoco/jacoco.csv e mostra na página de status. -->
             <plugin>
                 <groupId>org.jacoco</groupId>

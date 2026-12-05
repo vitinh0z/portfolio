@@ -70,3 +70,89 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/portfolio-api:latest
             ghcr.io/${{ github.repository_owner }}/portfolio-api:${{ github.sha }}
+
+  # Imagem nativa (GraalVM). Roda também em PR, sem publicar, para pegar quebra cedo.
+  # Antes de publicar, sobe o binário contra um Postgres de verdade (o Flyway roda as migrations).
+  native:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/portfolio-api
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: portfolio
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Compilar a imagem nativa
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile.native
+          load: true
+          build-args: |
+            APP_COMMIT=${{ github.sha }}
+            APP_BUILT_AT=${{ github.event.head_commit.timestamp }}
+            APP_TESTS=${{ needs.test.outputs.tests }}
+            APP_COVERAGE=${{ needs.test.outputs.coverage }}
+          tags: portfolio-api:native
+          cache-from: type=gha,scope=native
+          cache-to: type=gha,scope=native,mode=max
+
+      - name: Subir o binário e chamar /status
+        run: |
+          docker run -d --name api --network host \
+            -e DB_HOST=localhost -e DB_PASSWORD=postgres \
+            -e HASH_KEY=chave-de-smoke-test-com-mais-de-32-caracteres \
+            -e CTF_SECRET=segredo-de-smoke-test-com-mais-de-32-chars \
+            -e GITHUB_CLIENT_ID=smoke -e GITHUB_CLIENT_SECRET=smoke -e ADMIN_GITHUB_ID=1 \
+            portfolio-api:native
+          for i in $(seq 30); do
+            if curl -fsS localhost:8080/status; then
+              echo; docker logs api 2>&1 | grep -m1 "Started "
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
+
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Mesma build de cima: sai inteira do cache.
+      - name: Publicar :native
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile.native
+          push: true
+          build-args: |
+            APP_COMMIT=${{ github.sha }}
+            APP_BUILT_AT=${{ github.event.head_commit.timestamp }}
+            APP_TESTS=${{ needs.test.outputs.tests }}
+            APP_COVERAGE=${{ needs.test.outputs.coverage }}
+          tags: |
+            ${{ env.IMAGE }}:native
+            ${{ env.IMAGE }}:native-${{ github.sha }}
+          cache-from: type=gha,scope=native
