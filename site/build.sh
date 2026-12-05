@@ -15,19 +15,23 @@ exigir() { # nome valor
 exigir API_URL "${API_URL:-}"
 exigir CTF_SECRET "${CTF_SECRET:-}"
 exigir CONTATO_PRIVACIDADE "${CONTATO_PRIVACIDADE:-}"
+exigir TURNSTILE_SITE_KEY "${TURNSTILE_SITE_KEY:-}"
 
 # Só caracteres de URL e de e-mail: os valores entram em JS, HTML e num sed.
 API_URL=$(printf '%s' "${API_URL:-http://localhost:8080}" | sed 's|/*$||')
 case "$API_URL" in *[!A-Za-z0-9.:/_-]*) echo "erro: API_URL com caractere inválido" >&2; exit 1;; esac
 case "${CONTATO_PRIVACIDADE:-}" in *[!A-Za-z0-9@._+-]*) echo "erro: CONTATO_PRIVACIDADE inválido" >&2; exit 1;; esac
+case "${TURNSTILE_SITE_KEY:-}" in *[!A-Za-z0-9_-]*) echo "erro: TURNSTILE_SITE_KEY inválida" >&2; exit 1;; esac
 
 mkdir -p "$SAIDA"
 find "$SAIDA" -mindepth 1 -delete
 mkdir -p "$SAIDA/posts"
 cp style.css "$SAIDA/"
 cp -r js fonts "$SAIDA/"
-# Endereço da API: no CI vem da variável API_URL do repositório.
-printf 'export const API_URL = "%s";\n' "$API_URL" > "$SAIDA/js/config.js"
+# Endereço da API e chave do captcha: no CI vêm das variáveis do repositório.
+# Sem chave (local e PR), o formulário de seguir fica sem captcha, e a API local também não pede.
+printf 'export const API_URL = "%s";\nexport const TURNSTILE_SITE_KEY = "%s";\n' \
+  "$API_URL" "${TURNSTILE_SITE_KEY:-}" > "$SAIDA/js/config.js"
 
 pagina() { # origem destino raiz
   pandoc "$1" --standalone --template=templates/page.html -V root="$3" -o "$2"

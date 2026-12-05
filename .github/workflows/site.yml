@@ -29,6 +29,8 @@ jobs:
           CTF_SECRET: ${{ github.event_name != 'pull_request' && secrets.CTF_SECRET || '' }}
           # E-mail de contato da página de privacidade (LGPD). Obrigatório no CI.
           CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
+          # Site key do captcha da Cloudflare (Turnstile). É pública: aparece no HTML.
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
       - name: Procurar links quebrados
         uses: lycheeverse/lychee-action@v2

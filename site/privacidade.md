@@ -43,17 +43,24 @@ os seus dados: [CONTATO_PRIVACIDADE].
 - Nenhum cookie para visitantes. O CTF guarda seu código de acesso no
   armazenamento do próprio navegador, e você pode apagá-lo quando quiser.
 - Nenhuma ferramenta de análise, anúncio ou rastreamento.
-- Nenhum pedido para serviços de terceiros ao abrir as páginas: a fonte do
-  texto é servida pelo próprio site.
+- Nenhum pedido para serviços de terceiros ao abrir as páginas, com uma
+  exceção: a página de cada meta carrega o captcha da Cloudflare (Turnstile),
+  que confere se quem pede para seguir é uma pessoa. A fonte do texto é
+  servida pelo próprio site.
 - A página "como funciona" conta requisições e mede o tempo de resposta, sem
   guardar IP. Esses números ficam só na memória e somem quando o servidor reinicia.
 - Para segurar abuso (por exemplo, muitas tentativas seguidas), a API lembra
-  do seu IP por no máximo uma hora, só na memória, sem gravar em lugar nenhum.
+  do seu IP por no máximo uma hora e, se você pedir para seguir uma meta, do
+  e-mail por no máximo um dia. Tudo só na memória, sem gravar em lugar nenhum.
 
 ## Quem mais vê esses dados
 
 - **GitHub Pages**, que hospeda as páginas, pode registrar acessos segundo a
   [política de privacidade do GitHub](https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement).
+- A **Cloudflare** fica na frente do site e da API, protegendo contra ataques,
+  e fornece o captcha da página de cada meta. Ela vê o IP e os dados técnicos
+  de cada acesso, segundo a
+  [política de privacidade da Cloudflare](https://www.cloudflare.com/privacypolicy/).
 - O **servidor da API** e o **serviço de e-mail** que envia os avisos
   processam os dados acima só para fazer o site funcionar. O servidor que
   hospeda a API pode registrar o IP de quem acessa, como qualquer servidor web.

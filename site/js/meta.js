@@ -1,4 +1,5 @@
 import { api, barra, data, dia, el, mensagem, STATUS } from "./api.js";
+import { TURNSTILE_SITE_KEY } from "./config.js";
 
 const alvo = document.getElementById("meta");
 const slug = new URLSearchParams(location.search).get("m") ?? "";
@@ -15,18 +16,46 @@ function checkIns(lista) {
     ...lista.map((c) => el("li", {}, el("span", { class: "meta" }, dia(c.createdAt)), " ", c.text)));
 }
 
+// Captcha da Cloudflare (Turnstile). Só existe no site publicado: sem a chave, fica de fora.
+let turnstile;
+function carregarTurnstile() {
+  turnstile ??= new Promise((pronto, falhou) => {
+    const script = el("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" });
+    script.onload = () => pronto(window.turnstile);
+    script.onerror = falhou;
+    document.head.append(script);
+  });
+  return turnstile;
+}
+
+function captcha() {
+  if (!TURNSTILE_SITE_KEY) return { caixa: null, token: () => undefined, reiniciar: () => {} };
+  const caixa = el("div", { class: "captcha" });
+  let id;
+  carregarTurnstile().then((t) => { id = t.render(caixa, { sitekey: TURNSTILE_SITE_KEY }); });
+  return {
+    caixa,
+    token: () => window.turnstile?.getResponse(id),
+    reiniciar: () => window.turnstile?.reset(id),
+  };
+}
+
 function formSeguir() {
   const status = el("p", { class: "meta", "aria-live": "polite" });
   const email = el("input", { type: "email", name: "email", required: "", placeholder: "seu@email.com", "aria-label": "Seu e-mail" });
-  const form = el("form", { class: "acao" }, email, " ", el("button", {}, "seguir"), status);
+  const verificacao = captcha();
+  const form = el("form", { class: "acao" }, email, " ", el("button", {}, "seguir"), verificacao.caixa, status);
   form.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     try {
-      await api(`/goals/${encodeURIComponent(slug)}/followers`, { method: "POST", body: { email: email.value } });
+      const corpo = { email: email.value, turnstile: verificacao.token() };
+      await api(`/goals/${encodeURIComponent(slug)}/followers`, { method: "POST", body: corpo });
       status.textContent = "Se o e-mail for válido, chega um link de confirmação.";
       form.reset();
     } catch (erro) {
       status.textContent = erro.message;
+    } finally {
+      verificacao.reiniciar(); // cada token do Turnstile vale uma vez só
     }
   });
   return form;
