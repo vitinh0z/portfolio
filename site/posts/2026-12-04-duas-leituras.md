@@ -13,24 +13,19 @@ transforma em `<div class="tecnico">` e `<div class="simples">`:
 
 ```markdown
 ::: tecnico
-texto para quem programa
+texto para quem é dev
 :::
 
 ::: simples
 o mesmo assunto, sem jargão
 :::
 ```
-
-A troca é feita só com CSS. Os dois botões no topo são rádios, e a regra
-`body:has(input[value="simples"]:checked) .tecnico { display: none; }`
-esconde a versão que não foi escolhida. Navegador antigo, sem `:has()`,
-mostra as duas.
 :::
 
 ::: simples
 Este site tem dois jeitos de ler cada texto. No topo do post você escolhe:
-a versão técnica, para quem programa, ou a versão sem jargão, que conta a
-mesma coisa com palavras do dia a dia.
+a versão técnica, para quem é dev, ou a versão sem jargão, que conta a
+mesma coisa com palavras do dia a dia e uma explicação mais simples.
 
 Escrevo os dois textos juntos, num arquivo só. Quando publico, uma ferramenta
 transforma esse arquivo na página que você está vendo agora. O botão lá em
